@@ -1,6 +1,5 @@
 node_modules/
 .env
 petcare.db
-petcare.db-shm
-petcare.db-wal
+petcare.db-journal
 .DS_Store

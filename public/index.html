@@ -449,7 +449,7 @@
                                         Interactive</span></li>
                             </ul>
                             <button class="btn btn-primary" style="width:100%;margin-top:22px;"
-                                onclick="alert('Successfully enrolled! Check your email.')">Enrol Now — Free</button>
+                                onclick="enrollCourse('Comprehensive Pet Care Certification')">Enrol Now — Free</button>
                         </div>
                         <div class="card">
                             <h3 style="font-weight:700;margin-bottom:16px;">🏆 Modules</h3>
@@ -627,108 +627,41 @@
     <script src="app.js"></script>
 
     <!-- =====================================================================
-         BOTPRESS CHATBOT INTEGRATION
-         HOW TO SET UP (free):
-         1. Go to https://botpress.com  and sign up (free tier)
-         2. Create a new bot, click "Publish"
-         3. Go to Webchat → Deploy Settings → copy the "Shareable Link"
-         4. Paste it below replacing YOUR_SHAREABLE_LINK_HERE
+         PETPAL AI (SMART INTEGRATED CHATBOT)
+         Replaces external iframe to allow seamless background SQLite writes
          ===================================================================== -->
+    <button id="chat-bubble" onclick="toggleChat()" title="PetPal AI Assistant">
+        <span id="chat-bubble-icon">🐾</span>
+        <span class="chat-notif hidden" id="chat-notif">1</span>
+    </button>
+
+    <div id="chat-panel" class="chat-panel hidden">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-avatar">🐾</div>
+                <div>
+                    <p class="chat-name">PetPal AI Agent</p>
+                    <p class="chat-status"><span
+                            style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#059669;margin-right:4px;"></span>Online
+                        - Ready to Book</p>
+                </div>
+            </div>
+            <button class="chat-close-btn" onclick="toggleChat()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-row">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Ask me to book an appointment..."
+                onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="chat-send-btn" onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
     <script>
-        (function () {
-            // ── PASTE YOUR BOTPRESS SHAREABLE LINK BELOW ──────────────────
-            const BP_URL = 'YOUR_SHAREABLE_LINK_HERE';
-            // ──────────────────────────────────────────────────────────────
-
-            const isBotConfigured = BP_URL !== 'YOUR_SHAREABLE_LINK_HERE';
-
-            // Inject CSS
-            const s = document.createElement('style');
-            s.textContent = `
-          #bp-fab {
-            position:fixed;bottom:32px;right:32px;width:62px;height:62px;border-radius:50%;
-            background:linear-gradient(135deg,#0d9488,#4f46e5);border:none;cursor:pointer;
-            box-shadow:0 8px 28px rgba(79,70,229,.45);font-size:1.65rem;
-            display:flex;align-items:center;justify-content:center;z-index:9800;
-            transition:transform .25s,box-shadow .25s;animation:bpP 3s infinite;color:#fff;
-          }
-          @keyframes bpP{0%,100%{box-shadow:0 8px 28px rgba(79,70,229,.4),0 0 0 0 rgba(79,70,229,.25)}
-            50%{box-shadow:0 8px 28px rgba(79,70,229,.4),0 0 0 14px rgba(79,70,229,0)}}
-          #bp-fab:hover{transform:scale(1.1);animation:none;box-shadow:0 14px 40px rgba(79,70,229,.55);}
-          #bp-fab.open{animation:none}
-          #bp-notif{position:absolute;top:-2px;right:-2px;width:19px;height:19px;border-radius:50%;
-            background:#f43f5e;color:#fff;font-size:.7rem;font-weight:800;border:2px solid #fff;
-            display:none;align-items:center;justify-content:center;}
-          #bp-panel{
-            position:fixed;bottom:110px;right:32px;width:400px;height:580px;
-            border-radius:24px;overflow:hidden;
-            box-shadow:0 30px 80px rgba(0,0,0,.28);z-index:9800;
-            border:1px solid rgba(0,0,0,.07);display:none;flex-direction:column;
-          }
-          #bp-panel.open{display:flex;animation:bpSlide .3s cubic-bezier(.4,0,.2,1);}
-          @keyframes bpSlide{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
-          #bp-panel iframe{flex:1;border:none;width:100%;height:100%;}
-          #bp-setup{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-            padding:32px;background:#fff;text-align:center;font-family:'Outfit',sans-serif;}
-          #bp-setup h3{font-size:1.2rem;font-weight:800;color:#0f172a;margin-bottom:10px;}
-          #bp-setup p{font-size:.88rem;color:#64748b;line-height:1.6;margin-bottom:20px;}
-          #bp-setup a{display:inline-block;padding:11px 22px;background:linear-gradient(135deg,#0d9488,#4f46e5);
-            color:#fff;border-radius:12px;font-weight:700;font-size:.9rem;text-decoration:none;
-            box-shadow:0 6px 18px rgba(13,148,136,.3);}
-          #bp-setup code{background:#f1f5f9;padding:8px 14px;border-radius:8px;font-size:.78rem;
-            display:block;margin:14px 0;color:#4f46e5;word-break:break-all;}
-        `;
-            document.head.appendChild(s);
-
-            // Build FAB
-            const fab = document.createElement('button');
-            fab.id = 'bp-fab';
-            fab.title = 'PetPal AI Assistant';
-            fab.innerHTML = '🐾<span id="bp-notif">!</span>';
-            document.body.appendChild(fab);
-
-            // Build panel
-            const panel = document.createElement('div');
-            panel.id = 'bp-panel';
-
-            if (isBotConfigured) {
-                const iframe = document.createElement('iframe');
-                iframe.src = BP_URL;
-                iframe.allow = 'microphone';
-                iframe.title = 'PetPal AI Chatbot';
-                panel.appendChild(iframe);
-            } else {
-                // Setup instructions screen
-                panel.innerHTML = `
-              <div style="background:linear-gradient(135deg,#0d9488,#4f46e5);padding:18px 20px;display:flex;align-items:center;gap:12px;">
-                <span style="font-size:1.4rem;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;">🐾</span>
-                <div style="color:#fff"><strong style="font-size:.95rem;">PetPal AI</strong><br><small style="opacity:.8">Setup Required</small></div>
-              </div>
-              <div id="bp-setup">
-                <div style="font-size:2.5rem;margin-bottom:14px;">🤖</div>
-                <h3>Connect Botpress Bot</h3>
-                <p>Sign up free at Botpress, create a pet-care bot, and paste your shareable link in <strong>index.html</strong></p>
-                <a href="https://botpress.com" target="_blank">👉 Get Free Bot at botpress.com</a>
-                <code>const BP_URL = 'paste-your-link-here';</code>
-                <p style="font-size:.78rem;color:#94a3b8;margin:0;">Free tier: 500 msgs/month · No credit card needed</p>
-              </div>`;
-            }
-
-            document.body.appendChild(panel);
-
-            // Toggle
-            let open = false;
-            const notif = document.getElementById('bp-notif');
-            fab.addEventListener('click', () => {
-                open = !open;
-                panel.classList.toggle('open', open);
-                fab.classList.toggle('open', open);
-                notif.style.display = 'none';
-            });
-
-            // Show notification badge after 3s
-            setTimeout(() => { if (!open) notif.style.display = 'flex'; }, 3000);
-        })();
+        const chatHistory = []; let chatOpen = false; let chatSessionId = 's' + Math.random().toString(36).substr(2, 8); let greeted = false;
+        function toggleChat() { chatOpen = !chatOpen; const p = document.getElementById('chat-panel'); const b = document.getElementById('chat-bubble'); const n = document.getElementById('chat-notif'); if (chatOpen) { p.classList.remove('hidden'); b.classList.add('active'); n.classList.add('hidden'); if (!greeted) { greeted = true; setTimeout(() => appendMsg('assistant', "Hi! 👋 I'm **PetPal**, your smart platform assistant.\n\nI have direct access to the database. Just tell me what you need:\n• 📅 *\"Book a vet appointment for my dog\"*\n• 🎓 *\"Enroll me in the Pet Care Course\"*\n• 🐶 *\"I want to adopt a cat\"*\n\nWhat can I do for you?"), 600); } setTimeout(() => document.getElementById('chat-input').focus(), 100); } else { p.classList.add('hidden'); b.classList.remove('active'); } }
+        function appendMsg(role, text, isTyping = false) { const c = document.getElementById('chat-messages'); const d = document.createElement('div'); d.className = 'chat-msg chat-msg-' + role + (isTyping ? ' chat-typing' : ''); const html = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>').replace(/`(.*?)`/g, '<code>$1</code>').replace(/\n/g, '<br>'); d.innerHTML = '<div class="chat-bubble-msg">' + html + '</div>'; c.appendChild(d); c.scrollTop = c.scrollHeight; return d; }
+        async function sendChat() { const input = document.getElementById('chat-input'); const msg = input.value.trim(); if (!msg) return; input.value = ''; appendMsg('user', msg); chatHistory.push({ role: 'user', content: msg }); const typing = appendMsg('assistant', '<i class="fa-solid fa-ellipsis fa-beat" style="color:#94a3b8;"></i>', true); try { const user = JSON.parse(localStorage.getItem('user') || 'null'); const res = await fetch('http://localhost:5000/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg, sessionId: chatSessionId, userEmail: user?.email || null, userName: user?.username || 'Guest', history: chatHistory.slice(-6) }) }); const data = await res.json(); typing.remove(); const reply = data.reply || "Sorry, couldn't process that."; appendMsg('assistant', reply); chatHistory.push({ role: 'assistant', content: reply }); } catch (e) { typing.remove(); appendMsg('assistant', 'Connection issue. Please make sure you are accessing the website via http://localhost:5000 and the server is running.'); } }
+        setTimeout(() => { if (!chatOpen) document.getElementById('chat-notif').classList.remove('hidden'); }, 3000);
     </script>
 </body>
 

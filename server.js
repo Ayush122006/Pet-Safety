@@ -57,6 +57,8 @@ app.use('/api/auth', (req, res, next) => {
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/bookings', require('./routes/bookings'));
 app.use('/api/chat', require('./routes/chat'));
+app.use('/api/admissions', require('./routes/admissions'));
+app.use('/api/adoptions', require('./routes/adoptions'));
 
 // Show DB summary
 app.get('/api/health', (req, res) => {
@@ -72,13 +74,15 @@ app.get('/api/health', (req, res) => {
 
 // Show all data (admin)
 app.get('/api/data', (req, res) => {
-    const { userStmts, bookingStmts, chatStmts } = require('./db/database');
+    const { userStmts, bookingStmts, chatStmts, admissionStmts, adoptionStmts } = require('./db/database');
     const users = userStmts.findAll.all();
     const bookings = bookingStmts.findAll.all();
     const chats = chatStmts.findAll.all();
+    const admissions = admissionStmts.findAll.all();
+    const adoptions = adoptionStmts.findAll.all();
     console.log(`\n${C.bold}${C.cyan}📊 DATABASE SNAPSHOT REQUESTED${C.reset}`);
-    console.log(`  Users: ${users.length}  |  Bookings: ${bookings.length}  |  Chat logs: ${chats.length}\n`);
-    res.json({ users, bookings, chats });
+    console.log(`  Users: ${users.length} | Bookings: ${bookings.length} | Chats: ${chats.length} | Ed: ${admissions.length} | Adpt: ${adoptions.length}\n`);
+    res.json({ users, bookings, chats, admissions, adoptions });
 });
 
 // ─── SPA Fallback ─────────────────────────────────────────────────

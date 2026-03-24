@@ -296,8 +296,8 @@ function checkAuth() {
 function populateAdoption() {
     const list = document.getElementById('adoptable-pets-list');
     const pets = [
-        { name: 'Max', breed: 'Labrador', age: '2y', img: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=100&q=80' },
-        { name: 'Bella', breed: 'Siamese', age: '1y', img: 'https://images.unsplash.com/photo-1513245535761-06642de99369?auto=format&fit=crop&w=100&q=80' }
+        { name: 'Max', breed: 'Labrador', age: '2y', species: 'Dog', img: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=100&q=80' },
+        { name: 'Bella', breed: 'Siamese', age: '1y', species: 'Cat', img: 'https://images.unsplash.com/photo-1513245535761-06642de99369?auto=format&fit=crop&w=100&q=80' }
     ];
     list.innerHTML = pets.map(p => `
         <div class="pet-result-card">
@@ -306,9 +306,33 @@ function populateAdoption() {
                 <strong>${p.name}</strong>
                 <span>${p.breed} • ${p.age}</span>
             </div>
-            <button class="btn btn-outline btn-sm">Meet</button>
+            <button class="btn btn-outline btn-sm" onclick="adoptPet('${p.name}', '${p.species}', '${p.age}')">Adopt</button>
         </div>
     `).join('');
+}
+
+async function enrollCourse(courseName) {
+    if (!currentState.user) return alert('Please log in first to enroll in courses.');
+    try {
+        const res = await fetch('/api/admissions', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: currentState.user.email, userName: currentState.user.username, courseName })
+        });
+        if (res.ok) alert(`Successfully enrolled in ${courseName}! Status saved to database.`);
+        else alert('Enrollment failed. Please try again.');
+    } catch (err) { console.error(err); alert('Connection error.'); }
+}
+
+async function adoptPet(petName, species, age) {
+    if (!currentState.user) return alert('Please log in first to apply for adoption.');
+    try {
+        const res = await fetch('/api/adoptions', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: currentState.user.email, userName: currentState.user.username, petSpecies: species, petAge: age })
+        });
+        if (res.ok) alert(`Adoption application for ${petName} submitted successfully! Saved to database.`);
+        else alert('Application failed. Please try again.');
+    } catch (err) { console.error(err); alert('Connection error.'); }
 }
 
 function resetInsights() {

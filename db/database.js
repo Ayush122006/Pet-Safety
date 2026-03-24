@@ -45,6 +45,36 @@ db.exec(`
         message     TEXT    NOT NULL,
         createdAt   TEXT    DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS course_admissions (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        email       TEXT    NOT NULL,
+        userName    TEXT    NOT NULL,
+        courseName  TEXT    NOT NULL,
+        status      TEXT    DEFAULT 'enrolled',
+        createdAt   TEXT    DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS adoptions (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        email       TEXT    NOT NULL,
+        userName    TEXT    NOT NULL,
+        petSpecies  TEXT    NOT NULL,
+        petAge      TEXT    NOT NULL,
+        status      TEXT    DEFAULT 'pending',
+        createdAt   TEXT    DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS pet_tracking (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        email       TEXT    NOT NULL,
+        petName     TEXT    NOT NULL,
+        lastLat     REAL,
+        lastLng     REAL,
+        battery     INTEGER,
+        status      TEXT,
+        updatedAt   TEXT    DEFAULT (datetime('now'))
+    );
 `);
 
 // ─── Helpers ─────────────────────────────────────────────────────
@@ -71,4 +101,16 @@ const chatStmts = {
     findAll: db.prepare(`SELECT * FROM chat_logs ORDER BY createdAt DESC LIMIT 200`),
 };
 
-module.exports = { db, userStmts, bookingStmts, chatStmts, DB_PATH };
+// Course Admissions
+const admissionStmts = {
+    insert: db.prepare(`INSERT INTO course_admissions (email, userName, courseName) VALUES (@email, @userName, @courseName)`),
+    findAll: db.prepare(`SELECT * FROM course_admissions ORDER BY createdAt DESC`)
+};
+
+// Adoptions
+const adoptionStmts = {
+    insert: db.prepare(`INSERT INTO adoptions (email, userName, petSpecies, petAge) VALUES (@email, @userName, @petSpecies, @petAge)`),
+    findAll: db.prepare(`SELECT * FROM adoptions ORDER BY createdAt DESC`)
+};
+
+module.exports = { db, userStmts, bookingStmts, chatStmts, admissionStmts, adoptionStmts, DB_PATH };
