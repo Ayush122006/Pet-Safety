@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Adoption Center | Neighborhood Welfare</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .pet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 20px 0;
+        }
+
+        .pet-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            transition: var(--transition);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .pet-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+        }
+
+        .pet-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            margin-bottom: 15px;
+        }
+
+        .pet-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .pet-info p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .contact-info {
+            text-align: center;
+            padding: 40px;
+            margin-top: 40px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+
+    <header>
+        <div class="header-main">
+            <h1>Pet Adoption Center</h1>
+            <p>Find your next family member today</p>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="one.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="about_us.html">About Us</a></li>
+        </ul>
+    </nav>
+
+    <main style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+        <section style="background: transparent; border: none; box-shadow: none;">
+            <div class="pet-grid" id="pet-list">
+                <!-- Pets will be loaded dynamically -->
+            </div>
+        </section>
+
+        <section class="contact-info">
+            <h2>Ready to Adopt?</h2>
+            <p>Contact us at <strong>adopt@neighborhoodsafety.org</strong> | Call <strong>(123) 456-7890</strong></p>
+            <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-muted);">Our team will guide you through
+                the process, from meeting to homecoming.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Neighborhood Safety & Animal Welfare. Promoting responsible adoption.</p>
+    </footer>
+
+    <script>
+        const pets = [
+            { name: "Buddy", type: "Dog", age: "2 years", image: "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=400&q=80" },
+            { name: "Mittens", type: "Cat", age: "3 years", image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=80" },
+            { name: "Charlie", type: "Dog", age: "6 months", image: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=400&q=80" },
+            { name: "Whiskers", type: "Cat", age: "4 months", image: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=400&q=80" }
+        ];
+
+        function loadPets() {
+            const petList = document.getElementById("pet-list");
+            pets.forEach(pet => {
+                const petCard = document.createElement("div");
+                petCard.classList.add("pet-card");
+                petCard.innerHTML = `
+                    <div class="pet-img-container">
+                        <img src="${pet.image}" alt="${pet.name}" onerror="this.src='https://via.placeholder.com/400x200?text=Pet+Image'">
+                    </div>
+                    <div class="pet-info">
+                        <h3>${pet.name}</h3>
+                        <p>${pet.type} &bull; ${pet.age}</p>
+                        <button class="btn" style="width: 100%;" onclick="alert('Inquiry sent for ${pet.name}! Our team will contact you soon.')">Adopt Me</button>
+                    </div>
+                `;
+                petList.appendChild(petCard);
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", loadPets);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Pet Assistant | Neighborhood Safety</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Specific overrides for Chatbot UI */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        #chatbox {
+            width: 90%;
+            max-width: 500px;
+            height: 400px;
+            overflow-y: auto;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            max-width: 80%;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user {
+            background: var(--primary);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+
+        .bot {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            margin-right: auto;
+            border-bottom-left-radius: 2px;
+            border: 1px solid var(--glass-border);
+        }
+
+        #options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: 600px;
+        }
+
+        .option {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .option:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        #speak-btn {
+            background: var(--accent);
+            margin: 20px 0;
+        }
+
+        #speak-btn:hover {
+            background: #d97706;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+
+    <header style="padding: 20px;">
+        <div class="header-main">
+            <h1 style="font-size: 2.5rem;">AI Pet Assistant</h1>
+            <p>Voice-enabled support for your furry friends</p>
+        </div>
+    </header>
+
+    <div id="chatbox">
+        <div class="message bot">Hello! I'm your neighborhood AI pet assistant. How can I help you today? You can choose
+            a common topic below or click the microphone to speak.</div>
+    </div>
+
+    <button id="speak-btn" class="btn" onclick="startVoiceRecognition()">🎙️ Start Voice Command</button>
+
+    <div id="options"></div>
+
+    <nav style="margin-top: 40px; background: transparent; border: none;">
+        <ul>
+            <li><a href="one.html">Back to Home</a></li>
+        </ul>
+    </nav>
+
+    <script>
+        const chatbox = document.getElementById("chatbox");
+        const optionsContainer = document.getElementById("options");
+
+        const questions = [
+            "How to keep my pet safe?",
+            "What foods are dangerous?",
+            "How to handle emergencies?",
+            "Signs of a sick pet?",
+            "How can I train my pet?"
+        ];
+
+        function appendMessage(text, sender) {
+            const messageDiv = document.createElement("div");
+            messageDiv.classList.add("message", sender);
+            messageDiv.innerText = text;
+            chatbox.appendChild(messageDiv);
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+
+        function displayOptions() {
+            optionsContainer.innerHTML = "";
+            questions.forEach((question) => {
+                const optionDiv = document.createElement("div");
+                optionDiv.classList.add("option");
+                optionDiv.innerText = question;
+                optionDiv.onclick = () => handleQuestion(question);
+                optionsContainer.appendChild(optionDiv);
+            });
+        }
+
+        function startVoiceRecognition() {
+            if (!('webkitSpeechRecognition' in window)) {
+                appendMessage("Voice recognition is not supported in this browser. Please try Chrome.", "bot");
+                return;
+            }
+
+            const recognition = new webkitSpeechRecognition();
+            recognition.lang = "en-US";
+            recognition.start();
+
+            recognition.onstart = () => appendMessage("Listening...", "bot");
+            recognition.onresult = (event) => {
+                const spokenText = event.results[0][0].transcript;
+                appendMessage(spokenText, "user");
+                fetchAIResponse(spokenText.toLowerCase());
+            };
+            recognition.onerror = () => appendMessage("Sorry, I couldn't hear you clearly. Please try again.", "bot");
+        }
+
+        function handleQuestion(question) {
+            appendMessage(question, "user");
+            fetchAIResponse(question.toLowerCase());
+        }
+
+        function fetchAIResponse(text) {
+            const responses = {
+                "safe": "Ensure your pet’s safety by removing toxic plants, securing windows, and using proper ID tags.",
+                "food": "Avoid giving your pet chocolate, onions, grapes, or caffeine as they can be fatal.",
+                "emergency": "In an emergency, stay calm, check vitals, and contact your local vet or emergency animal clinic immediately.",
+                "sick": "Common signs include lethargy, loss of appetite, vomiting, and unusual behavioral changes.",
+                "train": "Focus on positive reinforcement, consistency, and short, rewarding training sessions."
+            };
+
+            let found = false;
+            for (let key in responses) {
+                if (text.includes(key)) {
+                    const response = responses[key];
+                    setTimeout(() => {
+                        appendMessage(response, "bot");
+                        speak(response);
+                    }, 500);
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                const defaultResponse = "I'm still learning about that topic! Try asking about safety, food, or training.";
+                setTimeout(() => {
+                    appendMessage(defaultResponse, "bot");
+                    speak(defaultResponse);
+                }, 500);
+            }
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const speech = new SpeechSynthesisUtterance(text);
+                speech.lang = "en-US";
+                speech.rate = 1;
+                speechSynthesis.speak(speech);
+            }
+        }
+
+        displayOptions();
+    </script>
+</body>
+
+</html>

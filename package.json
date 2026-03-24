@@ -1,0 +1,23 @@
+{
+  "name": "pet",
+  "version": "1.0.0",
+  "description": "PETS WEBSITE\r Welcome to the Pets Website project! This is a platform designed to help pet owners and pet enthusiasts find information about different types of pets, adopt pets, or just browse through a variety of pet-related resources. The website includes details about pet adoption, care guides, and more!",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^12.8.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.3.2"
+  }
+}

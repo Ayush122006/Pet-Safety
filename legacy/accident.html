@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report an Accident | Neighborhood Animal Welfare</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        form input,
+        form select,
+        form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        form input:focus,
+        form select:focus,
+        form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        form button {
+            width: 100%;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+
+    <header>
+        <div class="header-main">
+            <h1>Accident Reporting</h1>
+            <p>Help us keep the neighborhood safe for all animals</p>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="one.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="map.html">Community Map</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section class="form-container">
+            <h2>Submit a Report</h2>
+            <p style="margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted);">Please provide as much detail
+                as possible to help our response team.</p>
+
+            <form id="reportForm">
+                <label for="petType">Pet Type</label>
+                <select id="petType" name="petType" required>
+                    <option value="" disabled selected>Select pet type</option>
+                    <option value="dog">Dog</option>
+                    <option value="cat">Cat</option>
+                    <option value="bird">Bird</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" placeholder="Street address or landmark" required>
+
+                <label for="date">Date & Time</label>
+                <input type="datetime-local" id="date" name="date" required>
+
+                <label for="description">Description of Incident</label>
+                <textarea id="description" name="description" rows="4" placeholder="What happened?" required></textarea>
+
+                <label for="contact">Your Contact Info</label>
+                <input type="text" id="contact" name="contact" placeholder="Phone number or Email" required>
+
+                <button type="submit" class="btn">Submit Official Report</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Neighborhood Safety & Animal Welfare. Your reporting saves lives.</p>
+    </footer>
+
+    <script>
+        document.getElementById('reportForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = 'Submitting...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                alert('Report submitted successfully. Thank you for your contribution to community safety.');
+                btn.innerText = originalText;
+                btn.disabled = false;
+                e.target.reset();
+            }, 1500);
+        });
+    </script>
+</body>
+
+</html>

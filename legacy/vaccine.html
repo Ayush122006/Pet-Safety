@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vaccination Booking | Neighborhood Animal Welfare</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .booking-container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .booking-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .booking-form label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .booking-form input,
+        .booking-form select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            transition: var(--transition);
+        }
+
+        .booking-form input:focus,
+        .booking-form select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .location-btn {
+            background: var(--accent);
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .location-btn:hover {
+            background: #d97706;
+        }
+
+        #confirmationMessage {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid #10b981;
+            border-radius: var(--radius-md);
+            color: #10b981;
+            font-weight: 500;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+
+    <header>
+        <div class="header-main">
+            <h1>Vaccination Booking</h1>
+            <p>Ensuring long-term health for your pets</p>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="one.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="about_us.html">About Us</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section class="booking-container">
+            <h2>Book an Appointment</h2>
+            <p style="margin-bottom: 25px; font-size: 0.9rem; color: var(--text-muted);">Select your nearest clinic and
+                preferred date for vaccination.</p>
+
+            <form id="bookingForm" class="booking-form">
+                <div class="form-group">
+                    <label for="ownerName">Owner's Full Name</label>
+                    <input type="text" id="ownerName" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                    <label for="dogBreed">Pet's Breed</label>
+                    <input type="text" id="dogBreed" placeholder="e.g. Golden Retriever" required>
+                </div>
+                <div class="form-group">
+                    <label for="location">Your Location</label>
+                    <input type="text" id="location" placeholder="Address or coordinates" required>
+                </div>
+
+                <button type="button" class="btn location-btn" onclick="getLocation()">📍 Detect My Location</button>
+
+                <div class="form-group">
+                    <label for="clinicSelect">Select Clinic</label>
+                    <select id="clinicSelect" required>
+                        <option value="" disabled selected>Choose a nearby clinic</option>
+                        <option value="Happy Paws Vet Clinic">Happy Paws Vet Clinic</option>
+                        <option value="City Pet Care Center">City Pet Care Center</option>
+                        <option value="Animal Wellness Hospital">Animal Wellness Hospital</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="appointmentDate">Appointment Date</label>
+                    <input type="date" id="appointmentDate" required>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%;">📅 Confirm Booking</button>
+            </form>
+            <div id="confirmationMessage"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Neighborhood Safety & Animal Welfare. Professional healthcare for pets.</p>
+    </footer>
+
+    <script>
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    document.getElementById("location").value = `Lat: ${position.coords.latitude.toFixed(4)}, Lon: ${position.coords.longitude.toFixed(4)}`;
+                }, function () {
+                    alert("Location access denied. Please enter manually.");
+                });
+            } else {
+                alert("Geolocation is not supported by your browser.");
+            }
+        }
+
+        document.getElementById("bookingForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            const dogName = document.getElementById("dogBreed").value;
+            const clinic = document.getElementById("clinicSelect").value;
+            const date = document.getElementById("appointmentDate").value;
+
+            const msg = document.getElementById("confirmationMessage");
+            msg.innerHTML = `<strong>Success!</strong> Appointment confirmed for <strong>${dogName}</strong> at <strong>${clinic}</strong> on <strong>${date}</strong>.`;
+            msg.style.display = "block";
+
+            this.style.opacity = "0.5";
+            this.style.pointerEvents = "none";
+        });
+    </script>
+</body>
+
+</html>

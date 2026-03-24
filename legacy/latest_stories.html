@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latest Stories | Neighborhood Animal Welfare</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .stories-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .story-featured {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            background: rgba(99, 102, 241, 0.1);
+            padding: 30px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 40px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .story-featured img {
+            width: 40%;
+            border-radius: var(--radius-md);
+            box-shadow: var(--glass-shadow);
+        }
+
+        @media (max-width: 768px) {
+            .story-featured {
+                flex-direction: column;
+            }
+
+            .story-featured img {
+                width: 100%;
+            }
+        }
+
+        .story-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .story-item {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+        }
+
+        .story-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .story-item h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .story-item p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+
+    <header>
+        <div class="header-main">
+            <h1>Latest Stories</h1>
+            <p>Heartwarming updates and crucial news from our community</p>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="one.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="about_us.html">About Us</a></li>
+        </ul>
+    </nav>
+
+    <main class="stories-container">
+        <div class="story-featured">
+            <img src="https://images.unsplash.com/photo-1591768793355-74d7c2d2634d?auto=format&fit=crop&w=500&q=80"
+                alt="Dog being adopted">
+            <div>
+                <span
+                    style="color: var(--accent); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Featured
+                    Story</span>
+                <h2 style="margin: 10px 0;">A New Chapter for Bella</h2>
+                <p>Bella, a three-year-old rescue, found her forever home last week with the Miller family. Her journey
+                    from the street to a loving home is a testament to our community's spirit.</p>
+                <a href="#" class="btn">Read More</a>
+            </div>
+        </div>
+
+        <div class="story-list">
+            <div class="story-item">
+                <h3>Spring Safety Tips</h3>
+                <p>As the weather warms up, ensure your pets are protected from common spring allergens and ticks.</p>
+            </div>
+            <div class="story-item">
+                <h3>New Volunteer Program</h3>
+                <p>We're launching a weekend volunteer program for local students to help at the adoption center.</p>
+            </div>
+            <div class="story-item">
+                <h3>Vax Clinic Success</h3>
+                <p>Our recent free vaccination clinic served over 150 local pets, keeping our neighborhood healthy.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Neighborhood Safety & Animal Welfare. Sharing the joy of pet companionship.</p>
+    </footer>
+</body>
+
+</html>

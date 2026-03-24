@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Neighborhood Animal Welfare</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .login-container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .login-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .social-login {
+            margin-top: 30px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .social-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .google-btn {
+            background: #db4437;
+            color: white;
+        }
+
+        .fb-btn {
+            background: #4267B2;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+
+    <header>
+        <div class="header-main">
+            <h1>Member Login</h1>
+            <p>Access your personalized pet dashboard</p>
+        </div>
+    </header>
+
+    <main>
+        <section class="login-container">
+            <form class="login-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="name@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Sign In</button>
+            </form>
+
+            <div class="social-login">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Or continue with</p>
+                <a href="#" class="social-btn google-btn">Login with Google</a>
+                <a href="#" class="social-btn fb-btn">Login with Facebook</a>
+            </div>
+
+            <p style="text-align: center; margin-top: 25px; font-size: 0.9rem;">
+                Don't have an account? <a href="#" style="color: var(--primary); text-decoration: none;">Join the
+                    Community</a>
+            </p>
+        </section>
+    </main>
+
+    <footer style="margin-top: 60px;">
+        <p>&copy; 2026 Neighborhood Safety & Animal Welfare. Secure and trusted platform.</p>
+    </footer>
+</body>
+
+</html>

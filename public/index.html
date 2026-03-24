@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalPet | World Animal Welfare Platform</title>
+    <meta name="description"
+        content="A premium, world-class platform for pet safety, tracking, adoption, and community welfare.">
+    <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="glow-bg"></div>
+
+    <!-- =====================================================================
+         AUTH LANDING — Split Panel Design
+         ===================================================================== -->
+    <div id="landing-page" class="landing-overlay">
+        <!-- Left: decorative image + overlay (via CSS ::before / ::after) -->
+
+        <!-- Right: Auth form panel -->
+        <div class="auth-right-panel">
+            <div class="auth-card">
+                <div class="brand-badge">🐾 GlobalPet</div>
+
+                <h1 id="auth-title">Welcome back</h1>
+                <p id="auth-toggle-msg">
+                    Not a member? <a href="#" onclick="toggleAuthMode(event)">Create a free account.</a>
+                </p>
+
+                <form id="landing-auth-form" onsubmit="handleLandingAuth(event)">
+                    <!-- Signup-only fields -->
+                    <div id="signup-fields" style="display:none;">
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <input type="text" id="landing-username" placeholder="Full name">
+                        </div>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
+                            </path>
+                            <polyline points="22,6 12,13 2,6"></polyline>
+                        </svg>
+                        <input type="email" id="landing-email" placeholder="Email address" required>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <input type="password" id="landing-password" placeholder="Password" required>
+                    </div>
+
+                    <button type="submit" id="auth-submit-btn" class="btn-gradient-blue">Sign In</button>
+                </form>
+
+                <a href="#" class="forgot-link">Forgot your password?</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MAIN APPLICATION
+         ===================================================================== -->
+    <div id="main-app" class="app-container hidden">
+
+        <!-- ── Sidebar ── -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">🐾</span>
+                <span class="logo-text">GlobalPet</span>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-view="home"><i
+                        class="fa-solid fa-gauge-high"></i><span>Overview</span></button>
+                <button class="nav-btn" data-view="tracker"><i class="fa-solid fa-location-dot"></i><span>Live
+                        Tracker</span></button>
+                <button class="nav-btn" data-view="services"><i
+                        class="fa-solid fa-hand-holding-heart"></i><span>Services</span></button>
+                <button class="nav-btn" data-view="insights"><i class="fa-solid fa-lightbulb"></i><span>Insights
+                        Hub</span></button>
+                <button class="nav-btn" data-view="adoption"><i
+                        class="fa-solid fa-paw"></i><span>Adoption</span></button>
+                <button class="nav-btn" data-view="course"><i
+                        class="fa-solid fa-graduation-cap"></i><span>Education</span></button>
+                <button class="nav-btn" data-view="community"><i
+                        class="fa-solid fa-users"></i><span>Community</span></button>
+            </nav>
+            <div class="user-profile" id="user-profile">
+                <img src="https://ui-avatars.com/api/?name=User&background=0d9488&color=fff" alt="User Avatar">
+                <div class="user-info">
+                    <p id="user-name">Pet Lover</p>
+                    <button onclick="logout()" class="logout-link">Sign out</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ── Main Content ── -->
+        <main class="content-area">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div>
+                    <h1 id="view-title">Dashboard Overview</h1>
+                    <p id="welcome-msg">Good to see you here!</p>
+                </div>
+                <div>
+                    <span class="status-badge"><span class="dot green pulse"></span> Global Network Active</span>
+                </div>
+            </header>
+
+            <!-- ── HOME ─────────────────────────────────────────── -->
+            <section id="view-home" class="view active">
+                <div class="dashboard-grid">
+
+                    <!-- Hero Banner -->
+                    <div class="card hero-card">
+                        <div class="hero-card-content">
+                            <span class="tag tag-teal" style="margin-bottom:14px;">🌍 World Animal Welfare
+                                Standard</span>
+                            <h2>Your Pet's Safety,<br>Our Mission</h2>
+                            <p>Professional-grade tracking, real-time health insights, and a global community — all in
+                                one place.</p>
+                            <div style="display:flex;gap:12px;">
+                                <button class="btn btn-primary" onclick="switchView('tracker')"><i
+                                        class="fa-solid fa-location-dot"></i> Track Now</button>
+                                <button class="btn btn-outline" onclick="switchView('course')"><i
+                                        class="fa-solid fa-book-medical"></i> First Aid</button>
+                            </div>
+                        </div>
+                        <img class="hero-card-img"
+                            src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=700&q=85"
+                            alt="Happy pets">
+                    </div>
+
+                    <!-- Stat: Safety Score -->
+                    <div class="card stat-card">
+                        <div class="stat-card-icon" style="background:rgba(5,150,105,0.12);">🛡️</div>
+                        <div class="stat-value" style="color:var(--emerald);">A+</div>
+                        <p>Community Safety Score</p>
+                        <div style="margin-top:12px;"><span class="tag tag-teal">Certified</span></div>
+                    </div>
+
+                    <!-- Stat: Vets Nearby -->
+                    <div class="card stat-card">
+                        <div class="stat-card-icon" style="background:rgba(14,165,233,0.12);">🏥</div>
+                        <div class="stat-value" style="color:var(--sky);">124</div>
+                        <p>Verified Vets Nearby</p>
+                        <div style="margin-top:12px;"><span class="tag tag-purple">Within 5 km</span></div>
+                    </div>
+
+                    <!-- Pet Passport -->
+                    <div class="card detail-card" style="grid-column: span 2;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+                            <div>
+                                <h3 style="font-size:1.1rem;font-weight:700;">Digital Pet Passport</h3>
+                                <p style="font-size:0.85rem;color:var(--text-muted);">RFID-linked identity</p>
+                            </div>
+                            <span class="tag tag-teal">RFID Active</span>
+                        </div>
+                        <div style="display:flex;gap:16px;align-items:center;">
+                            <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=120&q=85"
+                                style="width:64px;height:64px;border-radius:14px;object-fit:cover;">
+                            <div>
+                                <p><strong>ID:</strong> GP-992-K9-X</p>
+                                <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">Owner: Verified
+                                    Member</p>
+                                <p style="font-size:0.82rem;color:var(--text-muted);">Last scan: 2 hours ago</p>
+                            </div>
+                            <div style="margin-left:auto;text-align:right;">
+                                <div style="font-size:1.8rem;font-weight:800;color:var(--emerald);">98%</div>
+                                <p style="font-size:0.8rem;color:var(--text-muted);">Health Index</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Wellness -->
+                    <div class="card stat-card">
+                        <div class="stat-card-icon" style="background:rgba(244,63,94,0.1);">❤️</div>
+                        <div class="stat-value" style="color:var(--rose);">98%</div>
+                        <p>Global Wellness Avg</p>
+                        <div style="margin-top:12px;"><span class="tag tag-rose">Live</span></div>
+                    </div>
+
+                    <!-- Safety Alerts -->
+                    <div class="card wide-card">
+                        <div class="section-header">
+                            <div>
+                                <h3 style="font-size:1.1rem;font-weight:700;">🚨 Critical Safety Alerts</h3>
+                            </div>
+                            <span class="tag tag-amber">Live Feed</span>
+                        </div>
+                        <div class="alert-list">
+                            <div class="alert-item">
+                                <i class="fa-solid fa-triangle-exclamation" style="color:var(--accent);"></i>
+                                <p><strong>Toxic Food Alert:</strong> Grapes and raisins reported in community park area
+                                    — keep pets away. <span style="color:var(--text-muted);font-size:0.8rem;">(1h
+                                        ago)</span></p>
+                            </div>
+                            <div class="alert-item">
+                                <i class="fa-solid fa-heart-pulse" style="color:var(--rose);"></i>
+                                <p><strong>Emergency Drill:</strong> Neighborhood pet first-aid session today at 4 PM at
+                                    Central Shelter. <span style="color:var(--text-muted);font-size:0.8rem;">(3h
+                                        ago)</span></p>
+                            </div>
+                            <div class="alert-item">
+                                <i class="fa-solid fa-temperature-high" style="color:var(--sky);"></i>
+                                <p><strong>Heat Warning:</strong> Temperatures above 38°C expected. Limit pet outdoor
+                                    time between 11 AM – 4 PM. <span
+                                        style="color:var(--text-muted);font-size:0.8rem;">(Today)</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ── TRACKER ───────────────────────────────────────── -->
+            <section id="view-tracker" class="view">
+                <div class="tracker-container">
+                    <div id="map"></div>
+                    <div class="tracker-sidebar">
+                        <div class="tracker-img-card">
+                            <img src="https://images.unsplash.com/photo-1601758065893-25c11bfd56c5?auto=format&fit=crop&w=600&q=85"
+                                alt="Pet tracking">
+                            <div class="tracker-img-card-body">
+                                <h3>Live Monitoring</h3>
+                                <p>Real-time scans in your sector. Click the map to drop a waypoint.</p>
+                            </div>
+                        </div>
+                        <div class="card" style="padding:20px;">
+                            <h3 style="font-weight:700;margin-bottom:14px;">Registered Pets</h3>
+                            <div id="pet-list-tracking"></div>
+                        </div>
+                        <div class="card"
+                            style="padding:20px;background:linear-gradient(135deg,rgba(13,148,136,0.08),rgba(79,70,229,0.06));">
+                            <h3 style="font-weight:700;margin-bottom:8px;">📍 Location Access</h3>
+                            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">Enable GPS to see
+                                your real position on the map.</p>
+                            <button class="btn btn-primary" style="width:100%;" onclick="startTracking()"><i
+                                    class="fa-solid fa-location-crosshairs"></i> Enable Tracking</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── SERVICES ──────────────────────────────────────── -->
+            <section id="view-services" class="view">
+                <div class="section-header" style="margin-bottom:24px;">
+                    <div>
+                        <h2>Pet Care Services</h2>
+                        <p>Professional support from vet consultations to emergency care</p>
+                    </div>
+                </div>
+                <div class="services-grid">
+                    <div class="card service-card">
+                        <img class="service-card-img"
+                            src="https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=600&q=85"
+                            alt="Vet consultation">
+                        <div class="service-card-body">
+                            <i class="fa-solid fa-stethoscope"></i>
+                            <h3>Vet Consultation</h3>
+                            <p>Book online or in-person appointments with 124 verified veterinarians near you.</p>
+                        </div>
+                    </div>
+                    <div class="card service-card">
+                        <img class="service-card-img"
+                            src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=600&q=85"
+                            alt="Pet grooming">
+                        <div class="service-card-body">
+                            <i class="fa-solid fa-scissors"></i>
+                            <h3>Premium Grooming</h3>
+                            <p>Certified pet groomers specializing in breed-specific care and hygiene standards.</p>
+                        </div>
+                    </div>
+                    <div class="card service-card">
+                        <img class="service-card-img"
+                            src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=85"
+                            alt="Pet daycare">
+                        <div class="service-card-body">
+                            <i class="fa-solid fa-house-chimney-medical"></i>
+                            <h3>Pet Boarding</h3>
+                            <p>Fully supervised overnight and day care facilities with 24/7 live cameras.</p>
+                        </div>
+                    </div>
+                    <div class="card service-card">
+                        <img class="service-card-img"
+                            src="https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?auto=format&fit=crop&w=600&q=85"
+                            alt="Pet training">
+                        <div class="service-card-body">
+                            <i class="fa-solid fa-award"></i>
+                            <h3>Obedience Training</h3>
+                            <p>Positive reinforcement programs from certified animal behaviourists.</p>
+                        </div>
+                    </div>
+                    <div class="card service-card">
+                        <img class="service-card-img"
+                            src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=85"
+                            alt="Emergency care">
+                        <div class="service-card-body">
+                            <i class="fa-solid fa-kit-medical"></i>
+                            <h3>Emergency Care</h3>
+                            <p>24/7 emergency clinics with on-call specialists for critical pet situations.</p>
+                        </div>
+                    </div>
+                    <div class="card service-card">
+                        <img class="service-card-img"
+                            src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=600&q=85"
+                            alt="Pet nutrition">
+                        <div class="service-card-body">
+                            <i class="fa-solid fa-bowl-food"></i>
+                            <h3>Nutrition Planning</h3>
+                            <p>Personalised diet plans created by veterinary nutritionists for your breed.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── INSIGHTS ──────────────────────────────────────── -->
+            <section id="view-insights" class="view">
+                <div style="margin-bottom:20px;">
+                    <input type="text" id="insight-search" class="search-bar-input"
+                        placeholder="🔍  Search breeds, health tips, safety guides...">
+                </div>
+                <div class="grid-2" style="margin-bottom:22px;">
+                    <div class="card category-card" onclick="loadInsightCategory('health')">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                        <h3>Health & Wellness</h3>
+                        <p>Vet-approved medical insights and vaccination schedules</p>
+                    </div>
+                    <div class="card category-card" onclick="loadInsightCategory('behavior')">
+                        <i class="fa-solid fa-brain"></i>
+                        <h3>Behaviour & Training</h3>
+                        <p>Positive reinforcement and anxiety management guides</p>
+                    </div>
+                    <div class="card category-card" onclick="loadInsightCategory('breeds')">
+                        <i class="fa-solid fa-dog"></i>
+                        <h3>Breed Explorer</h3>
+                        <p>Comprehensive profiles for 350+ dog and cat breeds</p>
+                    </div>
+                    <div class="card category-card" onclick="loadInsightCategory('toxic')">
+                        <i class="fa-solid fa-biohazard"></i>
+                        <h3>Toxic Plant Finder</h3>
+                        <p>Identify plants, foods, and substances hazardous to pets</p>
+                    </div>
+                    <div class="card category-card" onclick="loadInsightCategory('insurance')">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <h3>Insurance & Finance</h3>
+                        <p>Compare pet insurance plans and ownership cost guides</p>
+                    </div>
+                    <div class="card category-card" onclick="loadInsightCategory('symptoms')">
+                        <i class="fa-solid fa-thermometer"></i>
+                        <h3>Symptom Checker</h3>
+                        <p>Triage pet symptoms and get vet-recommended next steps</p>
+                    </div>
+                </div>
+                <div id="insight-content" class="card hidden" style="padding:28px;"></div>
+            </section>
+
+            <!-- ── ADOPTION ──────────────────────────────────────── -->
+            <section id="view-adoption" class="view">
+                <div class="card adoption-hero" style="margin-bottom:22px;">
+                    <img src="https://images.unsplash.com/photo-1601758065893-25c11bfd56c5?auto=format&fit=crop&w=1200&q=85"
+                        alt="Adoption">
+                    <div class="adoption-hero-overlay">
+                        <h2>Find Your Forever Companion</h2>
+                        <p>Thousands of pets waiting for a loving home in certified shelters near you</p>
+                    </div>
+                </div>
+                <div class="adoption-grid">
+                    <div class="card">
+                        <h3 style="font-weight:700;margin-bottom:6px;">Browse Adoptable Pets</h3>
+                        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:18px;">Filter by species, age,
+                            and breed</p>
+                        <div style="display:flex;gap:10px;margin-bottom:16px;">
+                            <select class="auth-input" style="flex:1;">
+                                <option>All Species</option>
+                                <option>Dog</option>
+                                <option>Cat</option>
+                                <option>Rabbit</option>
+                                <option>Bird</option>
+                            </select>
+                            <select class="auth-input" style="flex:1;">
+                                <option>Any Age</option>
+                                <option>Puppy / Kitten</option>
+                                <option>Young (1-3y)</option>
+                                <option>Adult (3-8y)</option>
+                                <option>Senior (8y+)</option>
+                            </select>
+                        </div>
+                        <div id="adoptable-pets-list" class="pet-results"></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-weight:700;margin-bottom:16px;">Adoption Checklist</h3>
+                        <ul class="details-list">
+                            <li><i class="fa-regular fa-circle-check"></i> Complete adoption application</li>
+                            <li><i class="fa-regular fa-circle-check"></i> Home environment verification</li>
+                            <li><i class="fa-regular fa-circle-check"></i> Meet & greet with pet</li>
+                            <li><i class="fa-regular fa-circle-check"></i> Veterinary health clearance</li>
+                            <li><i class="fa-regular fa-circle-check"></i> Microchip & registration</li>
+                            <li><i class="fa-regular fa-circle-check"></i> Welcome care package</li>
+                        </ul>
+                        <div
+                            style="margin-top:22px;padding:18px;background:rgba(13,148,136,0.07);border-radius:var(--radius-sm);">
+                            <p style="font-size:0.88rem;color:var(--text-muted);"><i class="fa-solid fa-circle-info"
+                                    style="color:var(--teal);"></i> All our shelters are <strong>ASPCA
+                                    certified</strong> and vetted by the global welfare board.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── EDUCATION ─────────────────────────────────────── -->
+            <section id="view-course" class="view">
+                <div class="course-container">
+                    <div class="card" style="overflow:hidden;padding:0;margin-bottom:22px;">
+                        <img src="https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=1200&q=75"
+                            alt="Pet care course" style="width:100%;height:200px;object-fit:cover;display:block;">
+                        <div style="padding:30px;">
+                            <span class="tag tag-teal" style="margin-bottom:14px;">🎓 Accredited Course</span>
+                            <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:10px;">Comprehensive Pet Care
+                                Certification</h2>
+                            <p style="color:var(--text-muted);line-height:1.6;">Our expert-led programme covers
+                                nutrition, grooming, behavioural training, first aid, and emergency response. Approved
+                                by the World Animal Welfare Council.</p>
+                        </div>
+                    </div>
+                    <div class="course-info grid-2">
+                        <div class="card">
+                            <h3 style="font-weight:700;margin-bottom:16px;">📋 Course Overview</h3>
+                            <ul class="details-list">
+                                <li><i class="fa-solid fa-clock"></i><span><strong>Duration:</strong> 4 weeks</span>
+                                </li>
+                                <li><i class="fa-solid fa-signal"></i><span><strong>Level:</strong>
+                                        Beginner–Intermediate</span></li>
+                                <li><i class="fa-solid fa-language"></i><span><strong>Language:</strong> English</span>
+                                </li>
+                                <li><i class="fa-solid fa-certificate"></i><span><strong>Certificate:</strong> Yes,
+                                        globally recognised</span></li>
+                                <li><i class="fa-solid fa-video"></i><span><strong>Format:</strong> Video +
+                                        Interactive</span></li>
+                            </ul>
+                            <button class="btn btn-primary" style="width:100%;margin-top:22px;"
+                                onclick="alert('Successfully enrolled! Check your email.')">Enrol Now — Free</button>
+                        </div>
+                        <div class="card">
+                            <h3 style="font-weight:700;margin-bottom:16px;">🏆 Modules</h3>
+                            <ul class="details-list">
+                                <li><i class="fa-solid fa-check" style="color:var(--emerald);"></i> Week 1: Pet
+                                    Nutrition & Diet</li>
+                                <li><i class="fa-solid fa-check" style="color:var(--emerald);"></i> Week 2: Grooming &
+                                    Hygiene</li>
+                                <li><i class="fa-solid fa-check" style="color:var(--emerald);"></i> Week 3: Behaviour &
+                                    Training</li>
+                                <li><i class="fa-solid fa-check" style="color:var(--emerald);"></i> Week 4: First Aid &
+                                    Emergency</li>
+                                <li><i class="fa-solid fa-lock" style="color:var(--text-muted);"></i> Bonus: Advanced
+                                    Tracking Tech</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── COMMUNITY ─────────────────────────────────────── -->
+            <section id="view-community" class="view">
+                <div style="max-width:720px;margin:0 auto;">
+                    <div class="section-header">
+                        <div>
+                            <h2>Community Feed</h2>
+                            <p>Stories, tips, and updates from pet owners worldwide</p>
+                        </div>
+                        <button class="btn btn-primary"><i class="fa-solid fa-plus"></i> Post Update</button>
+                    </div>
+                    <div class="feed-list">
+                        <div class="feed-item">
+                            <img src="https://ui-avatars.com/api/?name=Sarah+K&background=0d9488&color=fff" alt="">
+                            <div class="feed-content">
+                                <strong>Sarah K. <span class="tag tag-teal"
+                                        style="margin-left:6px;font-size:0.72rem;">Verified Owner</span></strong>
+                                <p>Just completed the Pet First Aid certification! Highly recommend everyone to take it
+                                    — you never know when it becomes critical. 🐶❤️</p>
+                                <span class="feed-time">2 hours ago · 14 likes</span>
+                            </div>
+                        </div>
+                        <div class="feed-item">
+                            <img src="https://ui-avatars.com/api/?name=Rahul+M&background=4f46e5&color=fff" alt="">
+                            <div class="feed-content">
+                                <strong>Rahul M. <span class="tag tag-purple"
+                                        style="margin-left:6px;font-size:0.72rem;">Community Vet</span></strong>
+                                <p>Reminder: Summer heat can be deadly for brachycephalic breeds (Pugs, Bulldogs). Keep
+                                    them indoors between 11 AM and 4 PM. Share widely!</p>
+                                <span class="feed-time">5 hours ago · 89 likes</span>
+                            </div>
+                        </div>
+                        <div class="feed-item">
+                            <img src="https://ui-avatars.com/api/?name=Priya+S&background=f59e0b&color=fff" alt="">
+                            <div class="feed-content">
+                                <strong>Priya S.</strong>
+                                <p>Found a lost Bengal cat near MG Road — white collar, green eyes. Posting to Lost &
+                                    Found. Contact if you know the owner! 🐱</p>
+                                <span class="feed-time">Yesterday · 43 likes</span>
+                            </div>
+                        </div>
+                        <div class="feed-item">
+                            <img src="https://ui-avatars.com/api/?name=Liam+T&background=f43f5e&color=fff" alt="">
+                            <div class="feed-content">
+                                <strong>Liam T. <span class="tag tag-rose"
+                                        style="margin-left:6px;font-size:0.72rem;">Shelter Manager</span></strong>
+                                <p>We have 12 new puppies ready for adoption at Central Shelter this weekend. Come meet
+                                    them! All vaccinated and microchipped. 🐾</p>
+                                <span class="feed-time">2 days ago · 156 likes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Auth Modal (legacy fallback) -->
+    <div id="auth-modal" class="modal-overlay hidden">
+        <div class="modal card">
+            <button class="close-btn" onclick="hideAuth()">×</button>
+            <div id="auth-form-container"></div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         BOOKING MODAL
+         ===================================================================== -->
+    <div id="booking-modal" class="booking-modal-overlay hidden" onclick="closeBookingOnOverlay(event)">
+        <div class="booking-modal-card" id="booking-modal-card">
+            <!-- Header -->
+            <div class="booking-modal-header">
+                <div>
+                    <p class="booking-service-label" id="booking-service-label">Vet Consultation</p>
+                    <h2 class="booking-modal-title">Book Appointment</h2>
+                </div>
+                <button class="booking-close-btn" onclick="closeBooking()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <form id="booking-form" onsubmit="submitBooking(event)" class="booking-form">
+                <div class="booking-form-row">
+                    <div class="booking-field">
+                        <label>Your Full Name *</label>
+                        <input type="text" id="b-owner" placeholder="e.g. John Smith" required>
+                    </div>
+                    <div class="booking-field">
+                        <label>Email Address *</label>
+                        <input type="email" id="b-email" placeholder="you@example.com" required>
+                    </div>
+                </div>
+                <div class="booking-form-row">
+                    <div class="booking-field">
+                        <label>Phone Number</label>
+                        <input type="tel" id="b-phone" placeholder="+91 98765 43210">
+                    </div>
+                    <div class="booking-field">
+                        <label>Preferred Date *</label>
+                        <input type="date" id="b-date" required>
+                    </div>
+                </div>
+                <div class="booking-form-row">
+                    <div class="booking-field">
+                        <label>Pet's Name *</label>
+                        <input type="text" id="b-petname" placeholder="e.g. Buddy" required>
+                    </div>
+                    <div class="booking-field">
+                        <label>Pet Type</label>
+                        <select id="b-pettype">
+                            <option value="Dog">Dog</option>
+                            <option value="Cat">Cat</option>
+                            <option value="Rabbit">Rabbit</option>
+                            <option value="Bird">Bird</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="booking-field" style="margin-bottom:14px;">
+                    <label>Preferred Time Slot *</label>
+                    <div class="time-slots" id="time-slots">
+                        <button type="button" class="time-slot" onclick="selectSlot(this)">9:00 AM</button>
+                        <button type="button" class="time-slot" onclick="selectSlot(this)">10:00 AM</button>
+                        <button type="button" class="time-slot" onclick="selectSlot(this)">11:00 AM</button>
+                        <button type="button" class="time-slot" onclick="selectSlot(this)">12:00 PM</button>
+                        <button type="button" class="time-slot" onclick="selectSlot(this)">2:00 PM</button>
+                        <button type="button" class="time-slot" onclick="selectSlot(this)">3:00 PM</button>
+                        <button type="button" class="time-slot" onclick="selectSlot(this)">4:00 PM</button>
+                        <button type="button" class="time-slot" onclick="selectSlot(this)">5:00 PM</button>
+                    </div>
+                </div>
+                <div class="booking-field" style="margin-bottom:22px;">
+                    <label>Additional Notes</label>
+                    <textarea id="b-notes" placeholder="Any specific concerns, symptoms, or requests..."
+                        rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn-gradient-blue booking-submit-btn" id="booking-submit-btn">
+                    <i class="fa-solid fa-calendar-check"></i> Confirm Appointment
+                </button>
+            </form>
+
+            <!-- Success Screen -->
+            <div id="booking-success" class="booking-success hidden">
+                <div class="booking-success-icon">✅</div>
+                <h2>Booking Confirmed!</h2>
+                <p id="booking-success-msg">Your appointment has been booked.</p>
+                <div id="booking-ref" class="booking-ref-box"></div>
+                <button class="btn-gradient-blue" style="margin-top:24px;" onclick="closeBooking()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+
+    <!-- =====================================================================
+         BOTPRESS CHATBOT INTEGRATION
+         HOW TO SET UP (free):
+         1. Go to https://botpress.com  and sign up (free tier)
+         2. Create a new bot, click "Publish"
+         3. Go to Webchat → Deploy Settings → copy the "Shareable Link"
+         4. Paste it below replacing YOUR_SHAREABLE_LINK_HERE
+         ===================================================================== -->
+    <script>
+        (function () {
+            // ── PASTE YOUR BOTPRESS SHAREABLE LINK BELOW ──────────────────
+            const BP_URL = 'YOUR_SHAREABLE_LINK_HERE';
+            // ──────────────────────────────────────────────────────────────
+
+            const isBotConfigured = BP_URL !== 'YOUR_SHAREABLE_LINK_HERE';
+
+            // Inject CSS
+            const s = document.createElement('style');
+            s.textContent = `
+          #bp-fab {
+            position:fixed;bottom:32px;right:32px;width:62px;height:62px;border-radius:50%;
+            background:linear-gradient(135deg,#0d9488,#4f46e5);border:none;cursor:pointer;
+            box-shadow:0 8px 28px rgba(79,70,229,.45);font-size:1.65rem;
+            display:flex;align-items:center;justify-content:center;z-index:9800;
+            transition:transform .25s,box-shadow .25s;animation:bpP 3s infinite;color:#fff;
+          }
+          @keyframes bpP{0%,100%{box-shadow:0 8px 28px rgba(79,70,229,.4),0 0 0 0 rgba(79,70,229,.25)}
+            50%{box-shadow:0 8px 28px rgba(79,70,229,.4),0 0 0 14px rgba(79,70,229,0)}}
+          #bp-fab:hover{transform:scale(1.1);animation:none;box-shadow:0 14px 40px rgba(79,70,229,.55);}
+          #bp-fab.open{animation:none}
+          #bp-notif{position:absolute;top:-2px;right:-2px;width:19px;height:19px;border-radius:50%;
+            background:#f43f5e;color:#fff;font-size:.7rem;font-weight:800;border:2px solid #fff;
+            display:none;align-items:center;justify-content:center;}
+          #bp-panel{
+            position:fixed;bottom:110px;right:32px;width:400px;height:580px;
+            border-radius:24px;overflow:hidden;
+            box-shadow:0 30px 80px rgba(0,0,0,.28);z-index:9800;
+            border:1px solid rgba(0,0,0,.07);display:none;flex-direction:column;
+          }
+          #bp-panel.open{display:flex;animation:bpSlide .3s cubic-bezier(.4,0,.2,1);}
+          @keyframes bpSlide{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+          #bp-panel iframe{flex:1;border:none;width:100%;height:100%;}
+          #bp-setup{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+            padding:32px;background:#fff;text-align:center;font-family:'Outfit',sans-serif;}
+          #bp-setup h3{font-size:1.2rem;font-weight:800;color:#0f172a;margin-bottom:10px;}
+          #bp-setup p{font-size:.88rem;color:#64748b;line-height:1.6;margin-bottom:20px;}
+          #bp-setup a{display:inline-block;padding:11px 22px;background:linear-gradient(135deg,#0d9488,#4f46e5);
+            color:#fff;border-radius:12px;font-weight:700;font-size:.9rem;text-decoration:none;
+            box-shadow:0 6px 18px rgba(13,148,136,.3);}
+          #bp-setup code{background:#f1f5f9;padding:8px 14px;border-radius:8px;font-size:.78rem;
+            display:block;margin:14px 0;color:#4f46e5;word-break:break-all;}
+        `;
+            document.head.appendChild(s);
+
+            // Build FAB
+            const fab = document.createElement('button');
+            fab.id = 'bp-fab';
+            fab.title = 'PetPal AI Assistant';
+            fab.innerHTML = '🐾<span id="bp-notif">!</span>';
+            document.body.appendChild(fab);
+
+            // Build panel
+            const panel = document.createElement('div');
+            panel.id = 'bp-panel';
+
+            if (isBotConfigured) {
+                const iframe = document.createElement('iframe');
+                iframe.src = BP_URL;
+                iframe.allow = 'microphone';
+                iframe.title = 'PetPal AI Chatbot';
+                panel.appendChild(iframe);
+            } else {
+                // Setup instructions screen
+                panel.innerHTML = `
+              <div style="background:linear-gradient(135deg,#0d9488,#4f46e5);padding:18px 20px;display:flex;align-items:center;gap:12px;">
+                <span style="font-size:1.4rem;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;">🐾</span>
+                <div style="color:#fff"><strong style="font-size:.95rem;">PetPal AI</strong><br><small style="opacity:.8">Setup Required</small></div>
+              </div>
+              <div id="bp-setup">
+                <div style="font-size:2.5rem;margin-bottom:14px;">🤖</div>
+                <h3>Connect Botpress Bot</h3>
+                <p>Sign up free at Botpress, create a pet-care bot, and paste your shareable link in <strong>index.html</strong></p>
+                <a href="https://botpress.com" target="_blank">👉 Get Free Bot at botpress.com</a>
+                <code>const BP_URL = 'paste-your-link-here';</code>
+                <p style="font-size:.78rem;color:#94a3b8;margin:0;">Free tier: 500 msgs/month · No credit card needed</p>
+              </div>`;
+            }
+
+            document.body.appendChild(panel);
+
+            // Toggle
+            let open = false;
+            const notif = document.getElementById('bp-notif');
+            fab.addEventListener('click', () => {
+                open = !open;
+                panel.classList.toggle('open', open);
+                fab.classList.toggle('open', open);
+                notif.style.display = 'none';
+            });
+
+            // Show notification badge after 3s
+            setTimeout(() => { if (!open) notif.style.display = 'flex'; }, 3000);
+        })();
+    </script>
+</body>
+
+</html>
